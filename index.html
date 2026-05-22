@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f5f7">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)"  content="#000000">
+  <title>501 Darts</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════
+     SETUP SCREEN
+══════════════════════════════════════════════════════════════ -->
+<div id="screen-setup" class="screen active">
+
+  <h1 class="setup-title">🎯 501 Darts</h1>
+  <p class="setup-subtitle">Score keeper</p>
+
+  <!-- Resume banner -->
+  <div id="resume-banner">
+    <p>Game in progress — continue?</p>
+    <div class="resume-actions">
+      <button class="btn-resume btn-resume-yes" id="btn-resume-yes">Resume</button>
+      <button class="btn-resume btn-resume-no"  id="btn-resume-no">New game</button>
+    </div>
+  </div>
+
+  <!-- Number of players -->
+  <div class="card">
+    <div class="card-label">Players</div>
+    <div class="player-stepper">
+      <button class="stepper-btn" id="btn-player-minus">−</button>
+      <span class="stepper-value" id="player-count-value">2</span>
+      <button class="stepper-btn" id="btn-player-plus">+</button>
+    </div>
+  </div>
+
+  <!-- Player names -->
+  <div class="card">
+    <div class="card-label">Player names</div>
+    <div class="player-names" id="player-names-list">
+      <!-- rows 0–7 -->
+      <div class="player-name-row" id="player-row-0">
+        <span class="player-index">1</span>
+        <input class="player-name-input" id="name-input-0" type="text" value="Player 1" maxlength="20" autocomplete="off">
+      </div>
+      <div class="player-name-row" id="player-row-1">
+        <span class="player-index">2</span>
+        <input class="player-name-input" id="name-input-1" type="text" value="Player 2" maxlength="20" autocomplete="off">
+      </div>
+      <div class="player-name-row hidden" id="player-row-2">
+        <span class="player-index">3</span>
+        <input class="player-name-input" id="name-input-2" type="text" value="Player 3" maxlength="20" autocomplete="off">
+      </div>
+      <div class="player-name-row hidden" id="player-row-3">
+        <span class="player-index">4</span>
+        <input class="player-name-input" id="name-input-3" type="text" value="Player 4" maxlength="20" autocomplete="off">
+      </div>
+      <div class="player-name-row hidden" id="player-row-4">
+        <span class="player-index">5</span>
+        <input class="player-name-input" id="name-input-4" type="text" value="Player 5" maxlength="20" autocomplete="off">
+      </div>
+      <div class="player-name-row hidden" id="player-row-5">
+        <span class="player-index">6</span>
+        <input class="player-name-input" id="name-input-5" type="text" value="Player 6" maxlength="20" autocomplete="off">
+      </div>
+      <div class="player-name-row hidden" id="player-row-6">
+        <span class="player-index">7</span>
+        <input class="player-name-input" id="name-input-6" type="text" value="Player 7" maxlength="20" autocomplete="off">
+      </div>
+      <div class="player-name-row hidden" id="player-row-7">
+        <span class="player-index">8</span>
+        <input class="player-name-input" id="name-input-7" type="text" value="Player 8" maxlength="20" autocomplete="off">
+      </div>
+    </div>
+  </div>
+
+  <!-- Game format -->
+  <div class="card">
+    <div class="card-label">Format</div>
+    <div class="format-options">
+
+      <label class="format-option selected" data-in-mode="straight" data-out-mode="straight">
+        <input type="radio" name="format" value="straight-straight">
+        <div>
+          <div class="format-option-title">Straight In / Straight Out</div>
+          <div class="format-option-desc">Any dart counts. Finish on any score including 0.</div>
+        </div>
+      </label>
+
+      <label class="format-option" data-in-mode="straight" data-out-mode="double">
+        <input type="radio" name="format" value="straight-double">
+        <div>
+          <div class="format-option-title">Double Out</div>
+          <div class="format-option-desc">Open on any dart. Must finish on a double or bull.</div>
+        </div>
+      </label>
+
+      <label class="format-option" data-in-mode="double" data-out-mode="double">
+        <input type="radio" name="format" value="double-double">
+        <div>
+          <div class="format-option-title">Double In / Double Out</div>
+          <div class="format-option-desc">Must hit a double to start scoring. Must finish on a double.</div>
+        </div>
+      </label>
+
+    </div>
+  </div>
+
+  <button class="btn-primary" id="btn-start">Start Game</button>
+
+</div><!-- /screen-setup -->
+
+
+<!-- ══════════════════════════════════════════════════════════
+     GAME SCREEN
+══════════════════════════════════════════════════════════════ -->
+<div id="screen-game" class="screen">
+
+  <!-- Scoreboard (horizontal on mobile, sidebar on desktop) -->
+  <div id="scoreboard">
+    <div class="scoreboard-inner">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+
+  <!-- Right column (transparent wrapper for desktop 2-col layout) -->
+  <div id="game-right-col">
+
+    <!-- Turn header -->
+    <div id="turn-header">
+      <div class="turn-player-name">Player 1's turn</div>
+      <div class="turn-remaining">501</div>
+      <div class="dart-dots">
+        <div class="dart-dot">1</div>
+        <div class="dart-dot">2</div>
+        <div class="dart-dot">3</div>
+      </div>
+    </div>
+
+    <!-- Checkout hint -->
+    <div id="checkout-hint"></div>
+
+    <!-- Double-in notice -->
+    <div id="double-in-notice"></div>
+
+    <!-- Input panel -->
+    <div id="input-panel">
+
+      <!-- Multiplier row -->
+      <div class="multiplier-row">
+        <button class="mult-btn active" data-mult="1">Single</button>
+        <button class="mult-btn"        data-mult="2">Double</button>
+        <button class="mult-btn"        data-mult="3">Triple</button>
+      </div>
+
+      <!-- Numbers 1–20, 5 per row -->
+      <div class="number-grid">
+        <button class="num-btn" data-seg="1">1</button>
+        <button class="num-btn" data-seg="2">2</button>
+        <button class="num-btn" data-seg="3">3</button>
+        <button class="num-btn" data-seg="4">4</button>
+        <button class="num-btn" data-seg="5">5</button>
+
+        <button class="num-btn" data-seg="6">6</button>
+        <button class="num-btn" data-seg="7">7</button>
+        <button class="num-btn" data-seg="8">8</button>
+        <button class="num-btn" data-seg="9">9</button>
+        <button class="num-btn" data-seg="10">10</button>
+
+        <button class="num-btn" data-seg="11">11</button>
+        <button class="num-btn" data-seg="12">12</button>
+        <button class="num-btn" data-seg="13">13</button>
+        <button class="num-btn" data-seg="14">14</button>
+        <button class="num-btn" data-seg="15">15</button>
+
+        <button class="num-btn" data-seg="16">16</button>
+        <button class="num-btn" data-seg="17">17</button>
+        <button class="num-btn" data-seg="18">18</button>
+        <button class="num-btn" data-seg="19">19</button>
+        <button class="num-btn" data-seg="20">20</button>
+      </div>
+
+      <!-- Special row: Bull, D-Bull, Miss, Undo -->
+      <div class="special-row">
+        <button class="special-btn btn-miss"  id="btn-miss">Miss</button>
+        <button class="special-btn btn-bull"  id="btn-bull">Bull<br><small>25</small></button>
+        <button class="special-btn btn-dbull" id="btn-dbull">D-Bull<br><small>50</small></button>
+        <button class="special-btn btn-undo"  id="btn-undo">Undo</button>
+      </div>
+
+    </div><!-- /input-panel -->
+
+  </div><!-- /game-right-col -->
+
+</div><!-- /screen-game -->
+
+
+<!-- ══════════════════════════════════════════════════════════
+     WINNER SCREEN
+══════════════════════════════════════════════════════════════ -->
+<div id="screen-winner" class="screen">
+  <div class="winner-trophy">🎯</div>
+  <div class="winner-title">Winner</div>
+  <div class="winner-name">Player 1</div>
+  <div class="winner-finish"></div>
+
+  <div class="winner-stats">
+    <div class="winner-stat">
+      <span class="winner-stat-label">3-dart average</span>
+      <span class="winner-stat-value" id="winner-avg">—</span>
+    </div>
+    <div class="winner-stat">
+      <span class="winner-stat-label">Darts thrown</span>
+      <span class="winner-stat-value" id="winner-darts">—</span>
+    </div>
+    <div class="winner-stat">
+      <span class="winner-stat-label">Turns</span>
+      <span class="winner-stat-value" id="winner-turns">—</span>
+    </div>
+  </div>
+
+  <div class="winner-actions">
+    <button class="btn-secondary" id="btn-new-game">New game</button>
+    <button class="btn-primary"   id="btn-rematch">Rematch</button>
+  </div>
+</div><!-- /screen-winner -->
+
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
