@@ -1,19 +1,19 @@
 # ── Identity ──────────────────────────────────────────────────────────────────
 APP     := dart-scorer
-
-# ── Deploy target ─────────────────────────────────────────────────────────────
-# Credentials are NOT stored here. Copy deploy.local.mk.example →
-# deploy.local.mk, fill in your values, and keep that file local (gitignored).
-DEPLOY_USER   ?= your-ssh-username
-DEPLOY_HOST   ?= your-server.example.com
-DEPLOY_PATH   ?= public_html/dart
-DEPLOY_DOMAIN ?= $(DEPLOY_HOST)
--include deploy.local.mk
 # Strip the "version-" prefix from the nearest annotated/lightweight git tag.
 # Falls back to "0.0.0-dev" when git is unavailable or the repo has no tags.
 VERSION := $(shell git describe --tags --abbrev=0 2>/dev/null \
              | sed 's/^version-//' \
              || echo "0.0.0-dev")
+
+# ── Deploy credentials ────────────────────────────────────────────────────────
+# NOT stored here — copy deploy.local.mk.example → deploy.local.mk and fill in
+# your values. That file is gitignored and never committed.
+DEPLOY_USER   ?= your-ssh-username
+DEPLOY_HOST   ?= your-server.example.com
+DEPLOY_PATH   ?= public_html/dart
+DEPLOY_DOMAIN ?= $(DEPLOY_HOST)
+-include deploy.local.mk
 
 # ── Paths ─────────────────────────────────────────────────────────────────────
 DIST    := dist
@@ -23,7 +23,7 @@ SHAFILE := $(ARCHIVE).sha256
 
 # ── Source sets ───────────────────────────────────────────────────────────────
 # Files that must be present on the web server to run the app.
-WEB_ROOT := index.html style.css
+WEB_ROOT := index.html style.css apple-touch-icon.png
 WEB_JS   := js/app.js js/game.js js/ui.js js/storage.js js/checkouts.js
 
 # Human-readable docs bundled alongside the web files.
@@ -32,9 +32,14 @@ DOCS     := README.md CHANGELOG.md
 SOURCES  := $(WEB_ROOT) $(WEB_JS) $(DOCS)
 
 # ── Phony targets ─────────────────────────────────────────────────────────────
-.PHONY: all dist clean serve deploy help
+.PHONY: all dist clean serve deploy icon help
 
 all: dist
+
+## icon   — regenerate apple-touch-icon.png from icon.svg (requires macOS sips)
+icon:
+	sips -s format png icon.svg --out apple-touch-icon.png
+	@echo "Generated apple-touch-icon.png ($(shell sips -g pixelWidth apple-touch-icon.png | awk '/pixelWidth/{print $$2}')×$(shell sips -g pixelHeight apple-touch-icon.png | awk '/pixelHeight/{print $$2}') px)"
 
 ## dist   — build the release tarball + SHA-256 checksum in dist/
 dist: $(ARCHIVE) $(SHAFILE)
@@ -85,7 +90,7 @@ $(ARCHIVE): $(SOURCES)
 	@cp $(WEB_JS)          $(STAGE)/js/
 	@# Set web-safe permissions: 755 for dirs, 644 for files
 	@chmod 755 $(STAGE) $(STAGE)/js
-	@chmod 644 $(STAGE)/*.html $(STAGE)/*.css $(STAGE)/*.md $(STAGE)/js/*.js
+	@chmod 644 $(STAGE)/*.html $(STAGE)/*.css $(STAGE)/*.png $(STAGE)/*.md $(STAGE)/js/*.js
 	@echo "Creating $(ARCHIVE) ..."
 	@# COPYFILE_DISABLE suppresses macOS ._* resource-fork files in the tarball
 	COPYFILE_DISABLE=1 tar -czf $(ARCHIVE) -C $(DIST) $(APP)-$(VERSION)
