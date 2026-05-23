@@ -1,5 +1,11 @@
 # ── Identity ──────────────────────────────────────────────────────────────────
 APP     := dart-scorer
+
+# ── Deploy target ─────────────────────────────────────────────────────────────
+# Override on the command line or in a local .env:  make deploy DEPLOY_HOST=…
+DEPLOY_USER := moldrup-dalum.dk
+DEPLOY_HOST := linux170.unoeuro.com
+DEPLOY_PATH := public_html/dart
 # Strip the "version-" prefix from the nearest annotated/lightweight git tag.
 # Falls back to "0.0.0-dev" when git is unavailable or the repo has no tags.
 VERSION := $(shell git describe --tags --abbrev=0 2>/dev/null \
@@ -23,7 +29,7 @@ DOCS     := README.md CHANGELOG.md
 SOURCES  := $(WEB_ROOT) $(WEB_JS) $(DOCS)
 
 # ── Phony targets ─────────────────────────────────────────────────────────────
-.PHONY: all dist clean serve help
+.PHONY: all dist clean serve deploy help
 
 all: dist
 
@@ -35,6 +41,16 @@ dist: $(ARCHIVE) $(SHAFILE)
 	@echo "  $(SHAFILE)"
 	@echo ""
 	@cat $(SHAFILE)
+
+## deploy — rsync web files to the live server (requires SSH access)
+deploy:
+	@echo "Deploying $(APP)-$(VERSION) → $(DEPLOY_USER)@$(DEPLOY_HOST):$(DEPLOY_PATH)"
+	rsync -avz --delete \
+	  --chmod=Du=rwx,Dgo=rx,Fu=rw,Fgo=r \
+	  $(WEB_ROOT) js/ \
+	  $(DEPLOY_USER)@$(DEPLOY_HOST):$(DEPLOY_PATH)/
+	@echo ""
+	@echo "Live at: https://moldrup-dalum.dk/dart/"
 
 ## clean  — remove the dist/ directory
 clean:
