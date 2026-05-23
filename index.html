@@ -79,6 +79,15 @@
     </div>
   </div>
 
+  <!-- Known / remembered players -->
+  <div class="card hidden" id="known-players-section">
+    <div class="card-label">Quick add</div>
+    <p class="known-hint">Tap a name to add to the roster — × to forget</p>
+    <div id="known-players-list">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+
   <!-- Game format -->
   <div class="card">
     <div class="card-label">Format</div>
@@ -133,7 +142,10 @@
 
     <!-- Turn header -->
     <div id="turn-header">
-      <div class="turn-player-name">Player 1's turn</div>
+      <div class="turn-header-top">
+        <div class="turn-player-name">Player 1's turn</div>
+        <button class="btn-end-game" id="btn-end-game">End Game</button>
+      </div>
       <div class="turn-remaining">501</div>
       <div class="dart-dots">
         <div class="dart-dot">1</div>

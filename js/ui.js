@@ -8,7 +8,8 @@ export function showScreen(id) {
 }
 
 // ── Setup screen ─────────────────────────────────────────────
-export function renderSetup(config, hasSavedGame) {
+// knownPlayers: string[] from storage — rendered as quick-add chips
+export function renderSetup(config, hasSavedGame, knownPlayers = []) {
   // Player count
   document.getElementById('player-count-value').textContent = config.playerCount;
   document.getElementById('btn-player-minus').disabled = config.playerCount <= 2;
@@ -30,15 +31,37 @@ export function renderSetup(config, hasSavedGame) {
 
   // Format options
   document.querySelectorAll('.format-option').forEach(el => {
-    const inMode  = el.dataset.inMode;
-    const outMode = el.dataset.outMode;
-    const selected = inMode === config.inMode && outMode === config.outMode;
+    const selected = el.dataset.inMode === config.inMode &&
+                     el.dataset.outMode === config.outMode;
     el.classList.toggle('selected', selected);
   });
 
   // Resume banner
-  const banner = document.getElementById('resume-banner');
-  banner.classList.toggle('visible', hasSavedGame);
+  document.getElementById('resume-banner').classList.toggle('visible', hasSavedGame);
+
+  // Known players quick-add
+  renderKnownPlayers(knownPlayers, config.playerNames.slice(0, config.playerCount));
+}
+
+// Render quick-add chips. currentRoster: names already in use this setup.
+export function renderKnownPlayers(knownPlayers, currentRoster = []) {
+  const section  = document.getElementById('known-players-section');
+  const list     = document.getElementById('known-players-list');
+  if (!section || !list) return;
+
+  if (knownPlayers.length === 0) {
+    section.classList.add('hidden');
+    return;
+  }
+  section.classList.remove('hidden');
+
+  list.innerHTML = knownPlayers.map(name => {
+    const inRoster = currentRoster.includes(name);
+    return `<span class="known-chip${inRoster ? ' in-roster' : ''}">
+      <button class="known-add" data-name="${escHtml(name)}">${escHtml(name)}</button
+      ><button class="known-remove" data-name="${escHtml(name)}" aria-label="Forget ${escHtml(name)}">×</button>
+    </span>`;
+  }).join('');
 }
 
 // ── Scoreboard ───────────────────────────────────────────────
@@ -90,7 +113,7 @@ export function renderTurnHeader(state) {
   if (outMode === 'double' && player.score <= 170 && player.score >= 2) {
     const route = CHECKOUTS[player.score];
     if (route) {
-      hint.textContent = 'Checkout: ' + route.join(' → ');
+      hint.textContent = '🎯 ' + route.join(' → ');
       hint.classList.add('visible');
     } else {
       hint.classList.remove('visible');
@@ -114,21 +137,16 @@ export function renderInputPanel(state, selectedMultiplier) {
   const player = state.players[state.currentPlayerIndex];
   const { currentTurnDarts, config } = state;
 
-  // Update multiplier buttons
+  // Multiplier buttons
   document.querySelectorAll('.mult-btn').forEach(btn => {
     btn.classList.toggle('active', parseInt(btn.dataset.mult) === selectedMultiplier);
   });
 
-  // Disable T if bull is selected (no triple bull)
-  // We handle this in the number buttons below
-
-  // Update number buttons — show bust warnings
+  // Number buttons — bust warnings
   document.querySelectorAll('.num-btn').forEach(btn => {
-    const seg = parseInt(btn.dataset.seg);
+    const seg  = parseInt(btn.dataset.seg);
     const mult = selectedMultiplier;
-    // Triple not valid for bull (25)
-    const isTripleBull = seg === 25 && mult === 3;
-    if (isTripleBull) {
+    if (seg === 25 && mult === 3) {          // no triple bull
       btn.classList.add('triple-disabled');
       btn.disabled = true;
       return;
@@ -136,30 +154,28 @@ export function renderInputPanel(state, selectedMultiplier) {
     btn.classList.remove('triple-disabled');
     btn.disabled = false;
 
-    // Bust indicator (only show if player is opened)
     if (player.opened) {
-      const testDart = { segment: seg, multiplier: mult };
-      const wouldB = wouldBust(player.score, currentTurnDarts, testDart, config.outMode);
+      const wouldB = wouldBust(player.score, currentTurnDarts,
+                               { segment: seg, multiplier: mult }, config.outMode);
       btn.classList.toggle('would-bust', wouldB);
     } else {
       btn.classList.remove('would-bust');
     }
   });
 
-  // Update special buttons
+  // Bull / D-Bull special buttons
   const bull25 = document.getElementById('btn-bull');
   const dbull  = document.getElementById('btn-dbull');
-
   if (bull25 && player.opened) {
-    const testBull = { segment: 25, multiplier: 1 };
-    bull25.classList.toggle('would-bust', wouldBust(player.score, currentTurnDarts, testBull, config.outMode));
+    bull25.classList.toggle('would-bust',
+      wouldBust(player.score, currentTurnDarts, { segment: 25, multiplier: 1 }, config.outMode));
   }
   if (dbull && player.opened) {
-    const testDbull = { segment: 25, multiplier: 2 };
-    dbull.classList.toggle('would-bust', wouldBust(player.score, currentTurnDarts, testDbull, config.outMode));
+    dbull.classList.toggle('would-bust',
+      wouldBust(player.score, currentTurnDarts, { segment: 25, multiplier: 2 }, config.outMode));
   }
 
-  // Undo button — disable if no darts thrown at all and no turns in history
+  // Undo button — disabled if nothing to undo
   const undoBtn = document.getElementById('btn-undo');
   if (undoBtn) {
     const canUndo = currentTurnDarts.length > 0 ||
@@ -168,40 +184,53 @@ export function renderInputPanel(state, selectedMultiplier) {
   }
 }
 
+// ── End-game button state ─────────────────────────────────────
+// Called by app.js to reflect confirm-pending state without a full re-render.
+export function setEndGameButtonState(confirming) {
+  const btn = document.getElementById('btn-end-game');
+  if (!btn) return;
+  btn.textContent = confirming ? 'Confirm?' : 'End Game';
+  btn.classList.toggle('confirming', confirming);
+}
+
 // ── Winner screen ────────────────────────────────────────────
 export function renderWinner(state) {
-  const winner = state.players[state.winner];
-  const lastTurn = winner.turns[winner.turns.length - 1];
-  const lastDart = lastTurn ? lastTurn.darts[lastTurn.darts.length - 1] : null;
-  const avg = threedartAverage(winner.turns);
+  const winner    = state.players[state.winner];
+  const lastTurn  = winner.turns[winner.turns.length - 1];
+  const lastDart  = lastTurn ? lastTurn.darts[lastTurn.darts.length - 1] : null;
+  const avg       = threedartAverage(winner.turns);
   const totalDarts = winner.turns.reduce((s, t) => s + t.darts.length, 0);
 
-  document.querySelector('.winner-name').textContent = winner.name;
+  document.querySelector('.winner-name').textContent   = winner.name;
   document.querySelector('.winner-finish').textContent =
     lastDart ? 'Checked out on ' + formatDart(lastDart.segment, lastDart.multiplier) : '';
-  document.getElementById('winner-avg').textContent   = avg.toFixed(1);
-  document.getElementById('winner-darts').textContent = totalDarts;
-  document.getElementById('winner-turns').textContent = winner.turns.length;
+  document.getElementById('winner-avg').textContent    = avg.toFixed(1);
+  document.getElementById('winner-darts').textContent  = totalDarts;
+  document.getElementById('winner-turns').textContent  = winner.turns.length;
 }
 
 // ── Bust animation ───────────────────────────────────────────
 export function flashBust() {
   const el = document.querySelector('.turn-remaining');
   el.classList.remove('bust-flash');
-  void el.offsetWidth; // reflow to restart animation
+  void el.offsetWidth;   // reflow to restart animation
   el.classList.add('bust-flash');
   setTimeout(() => el.classList.remove('bust-flash'), 600);
 }
 
 // ── Helpers ──────────────────────────────────────────────────
 export function formatDart(segment, multiplier) {
-  if (segment === 0) return 'Miss';
-  if (segment === 25 && multiplier === 1) return 'Bull';
-  if (segment === 25 && multiplier === 2) return 'D-Bull';
+  if (segment === 0)                         return 'Miss';
+  if (segment === 25 && multiplier === 1)    return 'Bull';
+  if (segment === 25 && multiplier === 2)    return 'D-Bull';
   const prefix = multiplier === 3 ? 'T' : multiplier === 2 ? 'D' : 'S';
   return prefix + segment;
 }
 
 function escHtml(str) {
-  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }

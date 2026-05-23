@@ -6,6 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [1.1.0] — 2026-05-23
+
+### Added
+
+#### End Game button
+- New "End Game" button in the turn header; aborts the current game and returns to setup
+- Two-tap confirmation required to prevent accidental aborts: first tap arms the button (label changes to "Confirm?", styled in red), second tap within 3 seconds confirms; button resets automatically if not confirmed
+
+#### Remembered players
+- Player names are saved to `localStorage` after each game starts (most-recently-used first, up to 20 names)
+- "Quick add" section on the setup screen shows chips for all remembered names
+- Tap a chip to add that player to the next available roster slot (or extend the roster up to 8)
+- Chips are highlighted when the player is already in the current roster
+- × button on each chip permanently removes that name from memory
+
+---
+
 ## [1.0.0] — 2026-05-22
 
 ### Added

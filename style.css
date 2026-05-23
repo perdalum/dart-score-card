@@ -208,6 +208,60 @@ body {
 .format-option-title { font-weight: 600; font-size: 0.95rem; }
 .format-option-desc  { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
 
+/* Known / remembered players */
+.known-hint {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+#known-players-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.known-chip {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 20px;
+  border: 1.5px solid var(--border);
+  background: var(--bg-panel);
+  overflow: hidden;
+  transition: border-color 0.15s, background 0.15s;
+}
+.known-chip.in-roster {
+  border-color: var(--accent);
+  background: var(--active-player-bg);
+}
+
+.known-add {
+  border: none;
+  background: transparent;
+  padding: 6px 10px 6px 12px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text);
+  cursor: pointer;
+  line-height: 1.2;
+}
+.known-chip.in-roster .known-add {
+  color: var(--accent);
+  font-weight: 600;
+}
+.known-add:active { opacity: 0.6; }
+
+.known-remove {
+  border: none;
+  background: transparent;
+  padding: 6px 10px 6px 6px;
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.known-remove:active { color: var(--danger); }
+
 /* Start button */
 .btn-primary {
   width: 100%;
@@ -310,9 +364,37 @@ body {
   flex-shrink: 0;
 }
 
+.turn-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .turn-player-name {
   font-size: 1.1rem;
   font-weight: 700;
+}
+
+/* End Game button */
+.btn-end-game {
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1.5px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  min-height: 32px;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+.btn-end-game:active { opacity: 0.7; }
+.btn-end-game.confirming {
+  border-color: var(--danger);
+  color: var(--danger);
+  background: rgba(255, 59, 48, 0.08);
 }
 .turn-remaining {
   font-size: 2.8rem;
