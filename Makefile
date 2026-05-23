@@ -2,10 +2,13 @@
 APP     := dart-scorer
 
 # ── Deploy target ─────────────────────────────────────────────────────────────
-# Override on the command line or in a local .env:  make deploy DEPLOY_HOST=…
-DEPLOY_USER := moldrup-dalum.dk
-DEPLOY_HOST := linux170.unoeuro.com
-DEPLOY_PATH := public_html/dart
+# Credentials are NOT stored here. Copy deploy.local.mk.example →
+# deploy.local.mk, fill in your values, and keep that file local (gitignored).
+DEPLOY_USER   ?= your-ssh-username
+DEPLOY_HOST   ?= your-server.example.com
+DEPLOY_PATH   ?= public_html/dart
+DEPLOY_DOMAIN ?= $(DEPLOY_HOST)
+-include deploy.local.mk
 # Strip the "version-" prefix from the nearest annotated/lightweight git tag.
 # Falls back to "0.0.0-dev" when git is unavailable or the repo has no tags.
 VERSION := $(shell git describe --tags --abbrev=0 2>/dev/null \
@@ -50,7 +53,7 @@ deploy:
 	  $(WEB_ROOT) js \
 	  $(DEPLOY_USER)@$(DEPLOY_HOST):$(DEPLOY_PATH)/
 	@echo ""
-	@echo "Live at: https://moldrup-dalum.dk/dart/"
+	@echo "Live at: https://$(DEPLOY_DOMAIN)/dart/"
 
 ## clean  — remove the dist/ directory
 clean:

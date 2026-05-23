@@ -1,0 +1,7 @@
+# Copy this file to deploy.local.mk and fill in your values.
+# deploy.local.mk is gitignored — never commit real credentials.
+
+DEPLOY_USER   := your-ssh-username
+DEPLOY_HOST   := your-server.example.com   # SSH hostname (may differ from public domain)
+DEPLOY_PATH   := public_html/dart
+DEPLOY_DOMAIN := your-public-domain.com    # shown in the "Live at:" message

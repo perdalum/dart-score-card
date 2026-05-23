@@ -69,12 +69,12 @@ macOS resource-fork `._*` files are suppressed.
 
 ### Deploy to a web server
 
-Configure the target once at the top of the `Makefile`:
+Copy the example config and fill in your values (this file is gitignored
+and never committed):
 
-```makefile
-DEPLOY_USER := your-username
-DEPLOY_HOST := your-server.example.com
-DEPLOY_PATH := public_html/dart        # path relative to home dir
+```bash
+cp deploy.local.mk.example deploy.local.mk
+# edit deploy.local.mk with your SSH username, hostname, and path
 ```
 
 Then deploy:
