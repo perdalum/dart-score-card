@@ -6,6 +6,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [1.2.0] — 2026-05-23
+
+### Added
+- **Home screen icon** — 180×180 `apple-touch-icon.png` (🎯 on blue `#007aff` background);
+  shown when adding the app to the iOS home screen and used as the browser favicon.
+  Source in `icon.svg`; regenerate with `make icon` (requires macOS `sips`).
+
+### Changed
+- **Makefile — deploy target** (`make deploy`): rsyncs web files directly to the live
+  server over SSH, sets `755`/`644` permissions via `--chmod`, removes stale files with
+  `--delete`. Trailing-slash bug on the `js` source path fixed (files now land in
+  `dart/js/` not flat in `dart/`).
+- **Makefile — dist target**: tarball now packs files with `644`/`755` permissions and
+  suppresses macOS `._*` resource-fork files (`COPYFILE_DISABLE=1`).
+- **Deploy credentials removed from version control** — server hostname and SSH username
+  moved to a gitignored `deploy.local.mk` (template: `deploy.local.mk.example`).
+- **README** — new *Building and deploying* section covering `make serve`, `make dist`,
+  `make deploy`, first-time server setup, SSH key tip, and release tagging workflow.
+
+---
+
 ## [1.1.0] — 2026-05-23
 
 ### Added
