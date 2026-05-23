@@ -1,0 +1,75 @@
+# ── Identity ──────────────────────────────────────────────────────────────────
+APP     := dart-scorer
+# Strip the "version-" prefix from the nearest annotated/lightweight git tag.
+# Falls back to "0.0.0-dev" when git is unavailable or the repo has no tags.
+VERSION := $(shell git describe --tags --abbrev=0 2>/dev/null \
+             | sed 's/^version-//' \
+             || echo "0.0.0-dev")
+
+# ── Paths ─────────────────────────────────────────────────────────────────────
+DIST    := dist
+STAGE   := $(DIST)/$(APP)-$(VERSION)
+ARCHIVE := $(DIST)/$(APP)-$(VERSION).tar.gz
+SHAFILE := $(ARCHIVE).sha256
+
+# ── Source sets ───────────────────────────────────────────────────────────────
+# Files that must be present on the web server to run the app.
+WEB_ROOT := index.html style.css
+WEB_JS   := js/app.js js/game.js js/ui.js js/storage.js js/checkouts.js
+
+# Human-readable docs bundled alongside the web files.
+DOCS     := README.md CHANGELOG.md
+
+SOURCES  := $(WEB_ROOT) $(WEB_JS) $(DOCS)
+
+# ── Phony targets ─────────────────────────────────────────────────────────────
+.PHONY: all dist clean serve help
+
+all: dist
+
+## dist   — build the release tarball + SHA-256 checksum in dist/
+dist: $(ARCHIVE) $(SHAFILE)
+	@echo ""
+	@echo "Release artifacts:"
+	@echo "  $(ARCHIVE)"
+	@echo "  $(SHAFILE)"
+	@echo ""
+	@cat $(SHAFILE)
+
+## clean  — remove the dist/ directory
+clean:
+	rm -rf $(DIST)
+
+## serve  — run a local static server (requires npx)
+serve:
+	npx serve -p 3000 .
+
+## help   — list available targets
+help:
+	@echo "Usage: make <target>"
+	@echo ""
+	@grep -E '^## ' Makefile | sed 's/^## /  /'
+	@echo ""
+	@echo "Version : $(VERSION)"
+	@echo "Archive : $(ARCHIVE)"
+
+# ── Build rules ───────────────────────────────────────────────────────────────
+
+# Stage → tar → remove staging dir.
+# Using a staging directory is portable across BSD tar (macOS) and GNU tar
+# (Linux) without needing --transform or -s flags.
+$(ARCHIVE): $(SOURCES)
+	@echo "Staging $(STAGE) ..."
+	@rm -rf $(STAGE)
+	@mkdir -p $(STAGE)/js $(DIST)
+	@cp $(WEB_ROOT) $(DOCS) $(STAGE)/
+	@cp $(WEB_JS)          $(STAGE)/js/
+	@echo "Creating $(ARCHIVE) ..."
+	tar -czf $(ARCHIVE) -C $(DIST) $(APP)-$(VERSION)
+	@rm -rf $(STAGE)
+
+# Write a sidecar SHA-256 file next to the archive.
+# shasum is available on macOS and most Linux distros (via Perl).
+$(SHAFILE): $(ARCHIVE)
+	@echo "Computing checksum ..."
+	cd $(DIST) && shasum -a 256 $(notdir $(ARCHIVE)) > $(notdir $(SHAFILE))
