@@ -64,8 +64,12 @@ $(ARCHIVE): $(SOURCES)
 	@mkdir -p $(STAGE)/js $(DIST)
 	@cp $(WEB_ROOT) $(DOCS) $(STAGE)/
 	@cp $(WEB_JS)          $(STAGE)/js/
+	@# Set web-safe permissions: 755 for dirs, 644 for files
+	@chmod 755 $(STAGE) $(STAGE)/js
+	@chmod 644 $(STAGE)/*.html $(STAGE)/*.css $(STAGE)/*.md $(STAGE)/js/*.js
 	@echo "Creating $(ARCHIVE) ..."
-	tar -czf $(ARCHIVE) -C $(DIST) $(APP)-$(VERSION)
+	@# COPYFILE_DISABLE suppresses macOS ._* resource-fork files in the tarball
+	COPYFILE_DISABLE=1 tar -czf $(ARCHIVE) -C $(DIST) $(APP)-$(VERSION)
 	@rm -rf $(STAGE)
 
 # Write a sidecar SHA-256 file next to the archive.
