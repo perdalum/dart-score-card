@@ -47,7 +47,7 @@ deploy:
 	@echo "Deploying $(APP)-$(VERSION) → $(DEPLOY_USER)@$(DEPLOY_HOST):$(DEPLOY_PATH)"
 	rsync -avz --delete \
 	  --chmod=Du=rwx,Dgo=rx,Fu=rw,Fgo=r \
-	  $(WEB_ROOT) js/ \
+	  $(WEB_ROOT) js \
 	  $(DEPLOY_USER)@$(DEPLOY_HOST):$(DEPLOY_PATH)/
 	@echo ""
 	@echo "Live at: https://moldrup-dalum.dk/dart/"
