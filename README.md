@@ -138,6 +138,10 @@ Each player starts at 501. Players throw 3 darts per turn; the score of each dar
 
 Suggested routes are taken from the standard PDC checkout table. They appear as a green banner above the input when the current player's score is 170 or below and the format requires a double finish.
 
+## Licence
+
+MIT © 2026 Per Møldrup-Dalum — see [LICENSE](LICENSE) for the full text.
+
 ## Keyboard / touch
 
 The input panel never invokes the device keyboard. All scoring is done through on-screen buttons with a minimum touch target of 44 × 44 px.
