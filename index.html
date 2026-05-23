@@ -19,8 +19,13 @@
 ══════════════════════════════════════════════════════════════ -->
 <div id="screen-setup" class="screen active">
 
-  <h1 class="setup-title">🎯 501 Darts</h1>
-  <p class="setup-subtitle">Score keeper</p>
+  <div class="setup-heading">
+    <div>
+      <h1 class="setup-title">🎯 501 Darts</h1>
+      <p class="setup-subtitle">Score keeper</p>
+    </div>
+    <button class="btn-stats-link" id="btn-stats" aria-label="Statistics">📊</button>
+  </div>
 
   <!-- Resume banner -->
   <div id="resume-banner">
@@ -242,7 +247,56 @@
     <button class="btn-secondary" id="btn-new-game">New game</button>
     <button class="btn-primary"   id="btn-rematch">Rematch</button>
   </div>
+  <button class="btn-link" id="btn-stats-winner">📊 Statistics</button>
 </div><!-- /screen-winner -->
+
+
+<!-- ══════════════════════════════════════════════════════════
+     STATISTICS SCREEN
+══════════════════════════════════════════════════════════════ -->
+<div id="screen-stats" class="screen">
+
+  <div class="stats-header">
+    <button class="btn-back" id="btn-stats-back">← Back</button>
+    <h2 class="stats-title">Statistics</h2>
+    <div class="stats-dl-btns" id="stats-dl-btns">
+      <button class="btn-dl" id="btn-download-json">↓ JSON</button>
+      <button class="btn-dl" id="btn-download-csv">↓ CSV</button>
+    </div>
+  </div>
+
+  <div class="stats-body">
+
+    <!-- Empty state -->
+    <div class="stats-empty" id="stats-empty">
+      <div class="stats-empty-icon">📊</div>
+      <p>No games recorded yet.</p>
+      <p class="stats-empty-sub">Finish a game to see your stats here.</p>
+    </div>
+
+    <!-- Stats table -->
+    <div class="stats-table-wrap hidden" id="stats-table-wrap">
+      <table class="stats-table">
+        <thead>
+          <tr>
+            <th class="th-name">Player</th>
+            <th class="th-num">Games</th>
+            <th class="th-num">Wins</th>
+            <th class="th-num">Win&nbsp;%</th>
+            <th class="th-num">Darts</th>
+            <th class="th-num">3-dart avg</th>
+          </tr>
+        </thead>
+        <tbody id="stats-tbody">
+          <!-- Populated by JS -->
+        </tbody>
+      </table>
+    </div>
+
+    <p class="stats-game-count" id="stats-game-count"></p>
+
+  </div>
+</div><!-- /screen-stats -->
 
 
 <script type="module" src="js/app.js"></script>

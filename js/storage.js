@@ -1,6 +1,8 @@
 const STORAGE_KEY  = 'dart_scorer_v1';
 const PLAYERS_KEY  = 'dart_scorer_players_v1';
+const HISTORY_KEY  = 'dart_scorer_history_v1';
 const MAX_KNOWN    = 20;
+const MAX_HISTORY  = 200;   // cap to keep localStorage usage bounded
 
 // ── Game state ────────────────────────────────────────────────
 export function saveState(state) {
@@ -25,6 +27,29 @@ export function loadState() {
 
 export function clearState() {
   localStorage.removeItem(STORAGE_KEY);
+}
+
+// ── Game history ──────────────────────────────────────────────
+// Each record is a compact summary of a completed game.
+export function saveGameRecord(record) {
+  try {
+    const history = loadGameHistory();
+    history.unshift(record);   // newest first
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(0, MAX_HISTORY)));
+  } catch (e) { /* storage full — silently ignore */ }
+}
+
+export function loadGameHistory() {
+  try {
+    const raw = localStorage.getItem(HISTORY_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+export function clearGameHistory() {
+  localStorage.removeItem(HISTORY_KEY);
 }
 
 // ── Known players ─────────────────────────────────────────────

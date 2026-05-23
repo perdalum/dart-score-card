@@ -1,10 +1,13 @@
 import { evaluateTurn, newGameState, defaultConfig, dartValue } from './game.js';
 import { saveState, loadState, clearState,
-         loadKnownPlayers, upsertKnownPlayers, removeKnownPlayer } from './storage.js';
+         loadKnownPlayers, upsertKnownPlayers, removeKnownPlayer,
+         saveGameRecord, loadGameHistory } from './storage.js';
+import { buildGameRecord, computePlayerStats,
+         exportStatsJSON, exportStatsCSV } from './stats.js';
 import {
   showScreen, renderSetup, renderKnownPlayers, renderScoreboard,
-  renderTurnHeader, renderInputPanel, renderWinner,
-  flashBust, setEndGameButtonState
+  renderTurnHeader, renderInputPanel, renderWinner, renderStats,
+  triggerDownload, flashBust, setEndGameButtonState
 } from './ui.js';
 
 // ── App state ────────────────────────────────────────────────
@@ -178,6 +181,7 @@ function commitTurn() {
     state.phase           = 'finished';
     state.currentTurnDarts = [];
     saveState(state);
+    saveGameRecord(buildGameRecord(state));   // persist to history
     setTimeout(() => {
       renderWinner(state);
       showScreen('screen-winner');
@@ -224,6 +228,14 @@ function cancelEndGamePending() {
   if (endGameTimer) { clearTimeout(endGameTimer); endGameTimer = null; }
   endGamePending = false;
   setEndGameButtonState(false);
+}
+
+// ── Statistics screen ─────────────────────────────────────────
+function showStatsScreen() {
+  const history    = loadGameHistory();
+  const playerStats = computePlayerStats(history);
+  renderStats(playerStats, history.length);
+  showScreen('screen-stats');
 }
 
 // ── Event wiring ──────────────────────────────────────────────
@@ -315,9 +327,30 @@ function wireGame() {
   document.getElementById('btn-rematch').addEventListener('click', rematch);
 }
 
+function wireStats() {
+  document.getElementById('btn-stats').addEventListener('click', showStatsScreen);
+  document.getElementById('btn-stats-winner').addEventListener('click', showStatsScreen);
+
+  document.getElementById('btn-stats-back').addEventListener('click', () => {
+    showScreen('screen-setup');
+  });
+
+  document.getElementById('btn-download-json').addEventListener('click', () => {
+    const history = loadGameHistory();
+    triggerDownload(exportStatsJSON(history), 'dart-stats.json', 'application/json');
+  });
+
+  document.getElementById('btn-download-csv').addEventListener('click', () => {
+    const history     = loadGameHistory();
+    const playerStats = computePlayerStats(history);
+    triggerDownload(exportStatsCSV(playerStats), 'dart-stats.csv', 'text/csv');
+  });
+}
+
 // ── Init ─────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
   wireSetup();
   wireGame();
+  wireStats();
   boot();
 });

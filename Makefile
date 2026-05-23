@@ -24,7 +24,7 @@ SHAFILE := $(ARCHIVE).sha256
 # ── Source sets ───────────────────────────────────────────────────────────────
 # Files that must be present on the web server to run the app.
 WEB_ROOT := index.html style.css apple-touch-icon.png
-WEB_JS   := js/app.js js/game.js js/ui.js js/storage.js js/checkouts.js
+WEB_JS   := js/app.js js/game.js js/ui.js js/storage.js js/stats.js js/checkouts.js
 
 # Human-readable docs bundled alongside the web files.
 DOCS     := README.md CHANGELOG.md

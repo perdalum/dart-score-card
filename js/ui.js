@@ -218,6 +218,45 @@ export function flashBust() {
   setTimeout(() => el.classList.remove('bust-flash'), 600);
 }
 
+// ── Statistics screen ─────────────────────────────────────────────────────────
+export function renderStats(playerStats, gameCount) {
+  const empty   = document.getElementById('stats-empty');
+  const wrap    = document.getElementById('stats-table-wrap');
+  const foot    = document.getElementById('stats-game-count');
+  const tbody   = document.getElementById('stats-tbody');
+  const dlBtns  = document.getElementById('stats-dl-btns');
+
+  const hasData = playerStats.length > 0;
+  empty .classList.toggle('hidden', hasData);
+  wrap  .classList.toggle('hidden', !hasData);
+  dlBtns.classList.toggle('hidden', !hasData);
+
+  foot.textContent = hasData
+    ? `Based on ${gameCount} recorded game${gameCount === 1 ? '' : 's'}`
+    : '';
+
+  tbody.innerHTML = playerStats.map(s => `
+    <tr>
+      <td class="stats-name">${escHtml(s.name)}</td>
+      <td class="stats-num">${s.games}</td>
+      <td class="stats-num">${s.wins}</td>
+      <td class="stats-num">${s.winPct}%</td>
+      <td class="stats-num">${s.totalDarts}</td>
+      <td class="stats-num">${s.threeDartAvg.toFixed(1)}</td>
+    </tr>`).join('');
+}
+
+// ── File download helper ───────────────────────────────────────────────────────
+export function triggerDownload(content, filename, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 // ── Helpers ──────────────────────────────────────────────────
 export function formatDart(segment, multiplier) {
   if (segment === 0)                         return 'Miss';

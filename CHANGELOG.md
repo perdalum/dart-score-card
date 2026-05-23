@@ -6,6 +6,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [1.3.0] — 2026-05-23
+
+### Added
+
+#### Statistics
+- Every completed game is automatically saved to `localStorage` (up to 200 games)
+- New **Statistics screen** accessible via the 📊 button on the setup screen or the
+  "📊 Statistics" link on the winner screen
+- Per-player lifetime totals across all recorded games:
+  - Games played, wins, win percentage
+  - Total darts thrown
+  - 3-dart average (total points scored ÷ total darts × 3)
+- Players ranked by wins descending; top player shown with 🥇
+- **Download as JSON** — full raw game history with timestamp and config per game
+- **Download as CSV** — aggregated per-player summary table
+
+---
+
 ## [1.2.0] — 2026-05-23
 
 ### Added
