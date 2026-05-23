@@ -34,6 +34,81 @@ npx serve .
 
 No build step, no dependencies, no installation required.
 
+## Building and deploying
+
+### Prerequisites
+
+- **make** (standard on macOS / Linux)
+- **rsync** (standard on macOS / Linux)
+- SSH access to the web server
+
+### Local development
+
+Serve the project from its root directory on port 3000:
+
+```bash
+make serve
+```
+
+### Build a release tarball
+
+```bash
+make dist
+```
+
+Produces a versioned tarball and SHA-256 checksum in `dist/`:
+
+```
+dist/dart-scorer-1.1.0.tar.gz
+dist/dart-scorer-1.1.0.tar.gz.sha256
+```
+
+The version is read from the nearest git tag (e.g. `version-1.1.0`).
+Files are packed with `644` permissions on files and `755` on directories.
+macOS resource-fork `._*` files are suppressed.
+
+### Deploy to a web server
+
+Configure the target once at the top of the `Makefile`:
+
+```makefile
+DEPLOY_USER := your-username
+DEPLOY_HOST := your-server.example.com
+DEPLOY_PATH := public_html/dart        # path relative to home dir
+```
+
+Then deploy:
+
+```bash
+make deploy
+```
+
+This rsyncs `index.html`, `style.css`, and the `js/` directory to the
+server, sets correct permissions, and removes any stale files.
+SSH key authentication is recommended so you are not prompted for a
+password on every deploy:
+
+```bash
+ssh-copy-id your-username@your-server.example.com
+```
+
+### First-time server setup
+
+Create the target directory before the first deploy:
+
+```bash
+ssh your-username@your-server.example.com "mkdir -p public_html/dart"
+make deploy
+```
+
+### Tagging a release
+
+```bash
+git tag version-1.2.0
+make dist     # builds dist/dart-scorer-1.2.0.tar.gz
+make deploy   # pushes to the live server
+```
+
 ## File structure
 
 ```
@@ -45,8 +120,8 @@ js/
   ui.js             DOM rendering functions
   storage.js        localStorage save / load / clear
   checkouts.js      PDC double-out checkout table (scores 2–170)
-SPEC.md             Full specification and architecture document
 CHANGELOG.md        Version history
+Makefile            Build, dist, and deploy targets
 ```
 
 ## Game rules
